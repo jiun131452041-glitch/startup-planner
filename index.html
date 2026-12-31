@@ -35,6 +35,7 @@ nav,.filter{flex-wrap:wrap;justify-content:center}nav button{margin:0!important;
 <div class="card"><h2>單份成本試算</h2><small>除餅團報價外，其餘為暫定估算，可自行修改。</small><div id="costFields" class="grid"></div><p>單份成本</p><div id="unitCost" class="big"></div><p>單份貢獻毛利</p><div id="profit" class="big"></div><p id="margin"></p></div>
 <div class="card"><h2>每日營業試算</h2><div id="dailyFields" class="grid"></div><p id="revenue"></p><p id="net"></p><p id="breakEven"></p><h2>每月試算</h2><p id="monthly"></p><small>未扣除自己的工資、折舊及稅金。</small></div>
 <div class="card"><h2>餅團進貨參考</h2><p>95g餅團：每顆7元，一箱200顆，共1,400元。</p><p>130g餅團：每顆8元，一箱150顆，共1,200元，適合捲餅。</p><p>未滿一箱：10顆100元。</p><p>壓扁餅皮（12片/包）：零售120元；一箱16包，每包110元；8箱以上每包90元（需提前訂購）。</p></div></section>
+<section id="startup" hidden><div class="card"><h2>啟動資金與設備清單</h2><p>預算和實際價格先留白，你可以逐項填寫。購買狀態可自行更新。</p><label>資金上限（元）<input id="startupCap" type="number" min="0" step="1" placeholder="輸入可投入資金上限"></label><label>停損線（元）<input id="startupStop" type="number" min="0" step="1" placeholder="輸入停損金額"></label><div id="startupTotals"></div></div><div class="card"><h2>設備項目</h2><div id="startupItems"></div></div></section>
 <section id="sales" hidden><div class="card"><h2>每晚營業紀錄</h2><p>記下每次出攤的銷量、營收與當晚狀況。</p><label>營業日期<input id="salesDate" type="date"></label><label>營業時數<input id="salesHours" type="number" min="0" step="0.5" placeholder="例如 4"></label><label>售出份數<input id="salesQty" type="number" min="0" step="1" placeholder="份數"></label><label>營業收入（元）<input id="salesRevenue" type="number" min="0" step="1" placeholder="當晚實收"></label><label>當晚支出（元）<input id="salesExpense" type="number" min="0" step="1" placeholder="食材、攤租等實際支出"></label><label>顧客回饋<input id="salesFeedback" placeholder="客人喜歡或提出的意見"></label><label>營業心得<textarea id="salesNote" placeholder="備料、出餐、設備或下次調整"></textarea></label><button id="salesAdd">儲存營業紀錄</button></div><div class="card" id="salesList"></div></section>
 <section id="notes" hidden><div class="card"><h2>創業日誌</h2><textarea id="journal" placeholder="自動儲存"></textarea>行銷方向｜1月 創業故事、商圈、醬料<br>2月 攤車、設備、原料<br>3月 試吃、模擬、首次出攤</div><div class="card"><h2>創業備忘錄</h2><textarea id="memo" placeholder="設備、供應商、創業想法"></textarea><button id="notesAdd">儲存備忘</button></div><div class="card" id="notesList"></div><div class="card"><h2>全部資料備份</h2><p>資料儲存在目前瀏覽器，不會自動跨裝置同步。</p><button id="download">下載完整 JSON</button><label>選取備份後按還原<input type="file" id="file"></label><textarea id="backupText" placeholder="備份內容或貼上舊備份"></textarea><div class="actions"><button id="backup">產生備份</button><button id="restore" class="secondary">還原備份</button></div></div></section>
 <section id="suppliers" hidden>
@@ -49,7 +50,7 @@ nav,.filter{flex-wrap:wrap;justify-content:center}nav button{margin:0!important;
 const $=id=>document.getElementById(id);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const keys={main:'startupPlanner2027',supplier:'startup-suppliers-v1',custom:'startup_custom_content_v2',categories:'startup-supplier-categories-v1'};
-const original=[['01-04','中美街平日人流調查'],['01-09','假日人流調查'],['01-10','競爭攤販與售價'],['01-11','購買95g麵團樣品'],['01-13','餅皮與雞蛋測試'],['01-16','基礎醬油、柴魚片及柴魚粉測試'],['01-17','蒜香辣醬測試'],['01-23','親友試吃及配方調整'],['01-30','夜市比較'],['02-01','確認攤位及租金'],['02-06','建立供應商名冊'],['02-08','確認食品衛生與擺攤規定'],['02-13','可拆裝攤車與設備規劃'],['02-20','完整成本與售價'],['02-21','品牌、招牌及社群'],['02-27','設備採購預算'],['03-06','模擬單人營業'],['03-07','出餐速度與備料量'],['03-13','確認合法試賣攤位及日期'],['03-20','小規模試賣'],['03-21','客人評價與營收'],['03-28','營運檢討']];
+const original=[['01-04','中美街平日人流調查'],['01-09','假日人流調查'],['01-10','競爭攤販與售價'],['01-11','購買95g麵團樣品'],['01-13','餅皮與雞蛋測試'],['01-16','基礎醬油、柴魚片及柴魚粉測試'],['01-17','蒜香辣醬測試'],['01-23','親友試吃及配方調整'],['01-30','夜市比較'],['02-01','確認攤位及租金'],['02-06','建立供應商名冊'],['02-08','確認食品衛生與擺攤規定'],['02-13','可拆裝攤車及設備規劃'],['02-20','完整成本與售價'],['02-21','品牌、招牌及社群'],['02-27','設備採購預算'],['03-06','模擬單人營業'],['03-07','出餐速度與備料量'],['03-13','確認合法試賣攤位及日期'],['03-20','小規模試賣'],['03-21','客人評價與營收'],['03-28','營運檢討']];
 const names=['基礎醬油','柴魚片醬油','柴魚粉醬油','蒜香辣椒醬','柴魚風味辣醬'], recipes=['水100g、醬油50g、糖10g','水100g、醬油50g、糖10g、柴魚片3g','水100g、醬油50g、糖10g、柴魚粉1g','辣椒30g、蒜泥20g、油20g、醬油膏30g、水20g、糖10g','最佳柴魚醬油加辣椒與蒜泥'];
 
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
@@ -58,11 +59,11 @@ function labelInput(label,input){const l=el('label',label);l.append(input);retur
 const money=n=>'NT$ '+Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2});
 const initial=[
 ['2027-01-05','規劃創業預算'],['2027-01-08','中美街平日人流調查'],['2027-01-10','假日人流及競爭店家調查'],['2027-01-15','少量購買95克餅團'],['2027-01-20','測試炸餅與雞蛋熟度'],['2027-01-25','研發醬油膏及辣醬'],['2027-01-31','完成第一輪試吃'],['2027-02-05','確認食材成本及售價'],['2027-02-10','比較可拆裝攤車及設備'],['2027-02-15','規劃一人作業動線'],['2027-02-20','確認擺攤地點與合法要求'],['2027-02-28','模擬接單、製作及收款'],['2027-03-07','確認試賣預算與條件'],['2027-03-14','條件允許時進行小量試賣'],['2027-03-21','檢討銷量及顧客回饋'],['2027-03-31','評估是否正式營業']];
-const defaults={tasks:initial.map(([date,name])=>({date,name,done:false})),market:[],sauce:[],notes:[],cost:{dough:7,egg:6,oil:3,sauce:2,bag:1,gas:1,sell:45,qty:80,rent:500,other:100}};
+const defaults={tasks:initial.map(([date,name])=>({date,name,done:false})),market:[],sauce:[],notes:[],sales:[],financing:{cap:'',stop:'',items:[{name:'攤車',budget:'',actual:'',bought:false},{name:'炸爐',budget:'',actual:'',bought:false},{name:'瓦斯桶',budget:'',actual:'',bought:false},{name:'帳棚',budget:'',actual:'',bought:false},{name:'保冷箱',budget:'',actual:'',bought:false}]},cost:{dough:7,egg:6,oil:3,sauce:2,bag:1,gas:1,sell:45,qty:80,rent:500,other:100}};
 function validMain(v){return v&&Array.isArray(v.tasks)&&v.tasks.every(t=>t&&typeof t.date==='string'&&typeof t.name==='string'&&typeof t.done==='boolean')&&['market','sauce','notes','sales'].every(k=>Array.isArray(v[k])&&v[k].every(r=>r&&typeof r.text==='string'&&typeof r.time==='string'))&&v.cost&&Object.keys(defaults.cost).every(k=>Number.isFinite(v.cost[k])&&v.cost[k]>=0)}
 let data,suppliers,categories,custom;
 const save=()=>write(keys.main,data);
-const tabs=[['home','首頁'],['plan','行程待辦'],['market','市場調查'],['sauce','醬料研發'],['cost','成本試算'],['sales','每晚營業紀錄'],['suppliers','供應商管理'],['notes','備忘錄']];
+const tabs=[['home','首頁'],['plan','行程待辦'],['market','市場調查'],['sauce','醬料研發'],['cost','成本試算'],['startup','啟動資金'],['sales','每晚營業紀錄'],['suppliers','供應商管理'],['notes','備忘錄']];
 let current='行程待辦',customIndex=-1;
 const nav=$('nav');
 tabs.forEach(([id,title])=>{const b=btn(title,()=>show(id));b.dataset.page=id;nav.append(b)});
@@ -182,6 +183,8 @@ function convert(x){
  m.sauce??=[];m.notes??=[]
  }
  m.sales??=[];
+ m.financing??=clone(defaults.financing);
+ if(!m.financing||!Array.isArray(m.financing.items)||!['cap','stop'].every(k=>m.financing[k]==null||m.financing[k]===''||Number.isFinite(Number(m.financing[k])))||m.financing.items.some(i=>!i||typeof i.name!=='string'||!['budget','actual'].every(k=>i[k]==null||i[k]===''||Number.isFinite(Number(i[k])))))throw Error('啟動資金資料格式錯誤');
  check(validMain(m));
  m.cost={fixed:0,days:8,hours:8,...m.cost};
  check(['fixed','days','hours'].every(k=>num(m.cost[k])));
@@ -296,7 +299,22 @@ function lab(i=0){
  names.forEach((n,j)=>root.append(el('p',n+'　'+data.recipes[j].scores.reduce((a,b)=>a+b,0)+'/25')));
  root.append(el('small','僅供試作。含蒜與柴魚醬料需迅速冷卻冷藏，製程與保存期限待驗證。'))
 }
-function renderAll(){lab();$('journal').value=data.note;$('journal').oninput=e=>{data.note=e.target.value;save()};renderTasks();Object.keys(recordInputs).forEach(renderRecords);buildFields(costFields,'costFields');buildFields(daily,'dailyFields');calculate();renderSuppliers();renderCustom()}
+function renderStartup(){
+ const f=data.financing;$('startupCap').value=f.cap??'';$('startupStop').value=f.stop??'';
+ $('startupCap').oninput=$('startupStop').oninput=e=>{if(e.target.value!==''&&(!e.target.validity.valid||Number(e.target.value)<0))return;f[e.target.id==='startupCap'?'cap':'stop']=e.target.value;save();renderStartupTotals()};
+ const root=$('startupItems');root.replaceChildren();
+ f.items.forEach((item,i)=>{const card=el('div',undefined,'record'),title=el('h3',item.name);card.append(title);
+ for(const [key,label] of [['budget','預算（元）'],['actual','實際價格（元）']]){const input=el('input');input.type='number';input.min='0';input.step='1';input.placeholder='尚未填寫';input.value=item[key]??'';input.oninput=()=>{if(input.value!==''&&(!input.validity.valid||Number(input.value)<0))return;item[key]=input.value;save();renderStartupTotals()};card.append(labelInput(label,input))}
+ const status=el('select');status.append(new Option('未購買','false'),new Option('已購買','true'));status.value=String(!!item.bought);status.onchange=()=>{item.bought=status.value==='true';save();renderStartupTotals()};card.append(labelInput('購買狀態',status));root.append(card)
+ });renderStartupTotals()
+}
+function renderStartupTotals(){
+ const f=data.financing,items=f.items,budget=items.reduce((sum,i)=>sum+(i.budget==null||i.budget===''?0:Number(i.budget)),0),actual=items.reduce((sum,i)=>sum+(i.actual==null||i.actual===''?0:Number(i.actual)),0),cap=f.cap===''?null:Number(f.cap),stop=f.stop===''?null:Number(f.stop);
+ $('startupTotals').replaceChildren(el('p','預算合計：'+money(budget)),el('p','實際支出合計：'+money(actual)),el('p','尚餘資金：'+(cap===null?'尚未設定':money(cap-actual))));
+ if(cap!==null&&actual>cap)$('startupTotals').append(el('p','提醒：實際支出已超過資金上限。','big'));
+ if(stop!==null&&actual>=stop)$('startupTotals').append(el('p','已達停損線，請先檢視後續支出。','big'));
+}
+function renderAll(){lab();renderStartup();$('journal').value=data.note;$('journal').oninput=e=>{data.note=e.target.value;save()};renderTasks();Object.keys(recordInputs).forEach(renderRecords);buildFields(costFields,'costFields');buildFields(daily,'dailyFields');calculate();renderSuppliers();renderCustom()}
 const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
 ['taskDate','marketDate','sauceDate','salesDate'].forEach(id=>$(id).value=today);
 start();renderAll();show('home');

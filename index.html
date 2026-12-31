@@ -339,3 +339,224 @@ renderAll();
 </script>
 </body>
 </html>
+
+<script>
+(function(){
+  const key = 'startup_custom_content_v2';
+  let records = {};
+  try {
+    records = JSON.parse(localStorage.getItem(key) || '{}') || {};
+  } catch(e) {}
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #customContent {
+      max-width:700px;
+      margin:16px auto;
+      padding:16px;
+      background:white;
+      border-radius:14px;
+      box-sizing:border-box;
+    }
+    #customContent button {
+      padding:12px;
+      margin:5px 5px 5px 0;
+      border-radius:10px;
+    }
+    #customContent input,
+    #customContent textarea {
+      width:100%;
+      margin:8px 0;
+      padding:12px;
+      box-sizing:border-box;
+    }
+    #customContent textarea {
+      min-height:120px;
+    }
+    #customContent .add-btn {
+      width:100%;
+      background:#21483b;
+      color:white;
+    }
+    #customContent .record {
+      background:#f2f5f2;
+      border-radius:12px;
+      padding:14px;
+      margin-top:12px;
+      overflow-wrap:anywhere;
+    }
+    #customContent .record p {
+      white-space:pre-wrap;
+    }
+    #customContent .delete-btn {
+      background:#b94040;
+      color:white;
+    }
+  `;
+  document.head.appendChild(style);
+
+  function init(){
+    if(document.getElementById('customContent')) return;
+
+    let category = '首頁';
+    let editing = -1;
+
+    const panel = document.createElement('div');
+    panel.id = 'customContent';
+    panel.innerHTML = `
+      <h2 id="customHeading">自訂內容</h2>
+      <button type="button" class="add-btn" id="customAdd">
+        ＋ 新增內容
+      </button>
+      <div id="customEditor" hidden>
+        <input id="customTitle" placeholder="輸入標題">
+        <textarea id="customText"
+          placeholder="輸入你想新增的內容"></textarea>
+        <button type="button" id="customSave">儲存</button>
+        <button type="button" id="customCancel">取消</button>
+      </div>
+      <div id="customList"></div>
+    `;
+
+    const main = document.querySelector('main');
+    if(main) main.after(panel);
+    else document.body.appendChild(panel);
+
+    const get = id => document.getElementById(id);
+    const editor = get('customEditor');
+    const title = get('customTitle');
+    const content = get('customText');
+    const list = get('customList');
+
+    function persist(items){
+      const next = {...records,[category]:items};
+      try {
+        localStorage.setItem(key,JSON.stringify(next));
+        records = next;
+        return true;
+      } catch(e){
+        alert('儲存失敗，請確認瀏覽器設定');
+        return false;
+      }
+    }
+
+    function openEditor(index){
+      editing = index;
+      const item = (records[category] || [])[index];
+      title.value = item ? item.title : '';
+      content.value = item ? item.content : '';
+      editor.hidden = false;
+      title.focus();
+    }
+
+    function render(){
+      get('customHeading').textContent =
+        category + '｜自訂內容';
+
+      list.replaceChildren();
+
+      (records[category] || []).forEach((item,index)=>{
+        const box = document.createElement('div');
+        box.className = 'record';
+
+        const h = document.createElement('h3');
+        h.textContent = item.title;
+
+        const p = document.createElement('p');
+        p.textContent = item.content;
+
+        const date = document.createElement('small');
+        date.textContent = item.date;
+
+        const actions = document.createElement('div');
+
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.textContent = '編輯';
+        edit.onclick = ()=>openEditor(index);
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'delete-btn';
+        del.textContent = '刪除';
+        del.onclick = ()=>{
+          if(!confirm('確定刪除這筆內容？')) return;
+          const items = [...(records[category] || [])];
+          items.splice(index,1);
+          if(persist(items)){
+            editor.hidden = true;
+            render();
+          }
+        };
+
+        actions.append(edit,del);
+        box.append(h,p,date,actions);
+        list.appendChild(box);
+      });
+    }
+
+    get('customAdd').onclick = ()=>openEditor(-1);
+
+    get('customCancel').onclick = ()=>{
+      editor.hidden = true;
+      editing = -1;
+    };
+
+    get('customSave').onclick = ()=>{
+      if(!title.value.trim() && !content.value.trim()){
+        alert('請先輸入內容');
+        return;
+      }
+
+      const item = {
+        title:title.value.trim() || '未命名',
+        content:content.value.trim(),
+        date:new Date().toLocaleString('zh-TW')
+      };
+
+      const items = [...(records[category] || [])];
+
+      if(editing === -1) items.push(item);
+      else items[editing] = item;
+
+      if(persist(items)){
+        editor.hidden = true;
+        editing = -1;
+        render();
+      }
+    };
+
+    const nav = document.querySelector('nav');
+
+    if(nav){
+      const buttons = nav.querySelectorAll('button,a');
+      const active = nav.querySelector(
+        '.active,[aria-selected="true"]'
+      );
+      const first = active || buttons[0];
+
+      if(first && first.textContent.trim()){
+        category = first.textContent.trim();
+      }
+
+      buttons.forEach(button=>{
+        button.addEventListener('click',()=>{
+          category = button.textContent.trim() || '首頁';
+          editor.hidden = true;
+          editing = -1;
+          render();
+        });
+      });
+    }
+
+    render();
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded',init);
+  }else{
+    init();
+  }
+})();
+</script>
+i

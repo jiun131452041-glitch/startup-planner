@@ -559,4 +559,224 @@ renderAll();
   }
 })();
 </script>
-i
+
+<script>
+(function(){
+const key='startup-suppliers-v1';
+const initial=[
+['誠霖蛋行','南區復興路二段109號','0935-945-675'],
+['民生嘉蛋行','南區美和街73號','04-2261-5395'],
+['三佳蛋行','南區福田一街20號','04-2263-4723'],
+['大里蛋商 A','大里區光榮街179號','04-2483-9231'],
+['大里蛋商 B','大里區立仁路433號','0988-767-721']
+];
+const fields=[
+['name','供應商名稱'],
+['category','食材種類'],
+['address','地址'],
+['phone','聯絡電話'],
+['spec','食材規格'],
+['price100','100顆報價','number'],
+['price200','200顆報價','number'],
+['quantity','其他報價數量','number'],
+['price','其他報價總金額','number'],
+['minimum','最低訂購量'],
+['delivery','配送條件'],
+['returns','退換貨條件'],
+['payment','付款方式'],
+['note','其他備註']
+];
+let suppliers=initial.map(x=>({
+name:x[0],
+category:'雞蛋',
+address:x[1],
+phone:x[2],
+note:'聯絡資料及批發條件待確認'
+}));
+try{
+const saved=localStorage.getItem(key);
+if(saved){
+const parsed=JSON.parse(saved);
+if(Array.isArray(parsed))suppliers=parsed;
+}
+}catch(e){}
+function save(){
+try{
+localStorage.setItem(key,JSON.stringify(suppliers));
+}catch(e){
+alert('儲存失敗，請先備份資料');
+}
+}
+function el(tag,text){
+const e=document.createElement(tag);
+if(text!==undefined)e.textContent=text;
+return e;
+}
+function btn(text,action){
+const b=el('button',text);
+b.type='button';
+b.onclick=action;
+b.style.margin='5px';
+return b;
+}
+const main=document.querySelector('main');
+const nav=document.querySelector('nav');
+if(!main||!nav||document.getElementById('suppliers'))return;
+const page=el('section');
+page.id='suppliers';
+page.hidden=true;
+main.append(page);
+nav.append(btn('供應商管理',()=>{
+document.querySelectorAll('main section').forEach(s=>{
+s.hidden=s!==page;
+});
+window.scrollTo(0,0);
+}));
+const top=el('div');
+top.className='card';
+top.append(el('h2','供應商管理'));
+top.append(el('p','雞蛋、蔥油餅、炸油、醬料及其他食材'));
+page.append(top);
+const editor=el('div');
+editor.className='card';
+editor.hidden=true;
+page.append(editor);
+const list=el('div');
+page.append(list);
+top.append(btn('＋ 新增供應商',()=>edit(-1)));
+function edit(index){
+editor.replaceChildren();
+editor.hidden=false;
+editor.append(el('h2',index<0?'新增供應商':'編輯供應商'));
+const old=suppliers[index]||{};
+const inputs={};
+fields.forEach(([key,label,type])=>{
+const l=el('label',label);
+const input=el(key==='note'?'textarea':'input');
+if(key!=='note')input.type=type||'text';
+if(type==='number'){
+input.min='0';
+input.step='any';
+}
+input.value=old[key]??'';
+inputs[key]=input;
+l.append(input);
+editor.append(l);
+});
+editor.append(btn('儲存資料',()=>{
+const item={};
+fields.forEach(([k])=>{
+item[k]=inputs[k].value.trim();
+});
+if(!item.name)return alert('請輸入供應商名稱');
+if(fields.some(([k,l,t])=>t==='number'&&item[k]!==''&&(!Number.isFinite(Number(item[k]))||Number(item[k])<0))){
+return alert('請輸入正確的數量及金額');
+}
+if(index<0)suppliers.push(item);
+else suppliers[index]=item;
+save();
+editor.hidden=true;
+render();
+}));
+editor.append(btn('取消',()=>{
+editor.hidden=true;
+}));
+editor.scrollIntoView({behavior:'smooth'});
+}
+function unit(price,qty){
+if(price==null||price===''||!Number.isFinite(Number(price))||Number(qty)<=0)return '待詢價';
+return 'NT$ '+(Number(price)/Number(qty)).toFixed(2);
+}
+function render(){
+list.replaceChildren();
+const compare=el('div');
+compare.className='card';
+compare.append(el('h2','雞蛋批發比價表'));
+const wrap=el('div');
+wrap.style.overflowX='auto';
+const table=el('table');
+table.style.cssText='width:100%;border-collapse:collapse;font-size:14px';
+function row(values,head){
+const tr=el('tr');
+values.forEach(v=>{
+const cell=el(head?'th':'td',v);
+cell.style.cssText='padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowrap';
+tr.append(cell);
+});
+table.append(tr);
+}
+row(['蛋商','100顆','200顆','每顆(100顆)','每顆(200顆)'],true);
+suppliers.filter(s=>(s.category||'').includes('蛋')).forEach(s=>{
+row([
+s.name,
+s.price100?s.price100+'元':'待詢價',
+s.price200?s.price200+'元':'待詢價',
+unit(s.price100,100),
+unit(s.price200,200)
+]);
+});
+wrap.append(table);
+compare.append(wrap);
+list.append(compare);
+suppliers.forEach((s,i)=>{
+const card=el('div');
+card.className='card';
+card.append(el('h2',s.name));
+fields.filter(f=>f[0]!=='name').forEach(([k,label])=>{
+card.append(el('p',label+'：'+(s[k]||'待確認')));
+});
+if((s.category||'').includes('蛋')){
+card.append(el('p','100顆方案單價：'+unit(s.price100,100)));
+card.append(el('p','200顆方案單價：'+unit(s.price200,200)));
+}
+if(Number(s.quantity)>0){
+card.append(el('p','其他報價單位成本：'+unit(s.price,s.quantity)));
+}
+if(s.phone){
+const link=el('a','直接撥打電話');
+link.href='tel:'+s.phone.replace(/[^\d+]/g,'');
+link.style.cssText='display:block;margin:12px 0;color:#28634e';
+card.append(link);
+}
+card.append(btn('編輯',()=>edit(i)));
+card.append(btn('刪除',()=>{
+if(confirm('確定刪除這家供應商？')){
+suppliers.splice(i,1);
+editor.hidden=true;
+save();
+render();
+}
+}));
+list.append(card);
+});
+}
+const backup=el('div');
+backup.className='card';
+backup.append(el('h2','供應商資料備份'));
+const text=el('textarea');
+text.placeholder='備份資料或貼上舊備份';
+backup.append(text);
+backup.append(btn('產生備份',()=>{
+text.value=JSON.stringify(suppliers);
+text.focus();
+text.select();
+}));
+backup.append(btn('還原備份',()=>{
+try{
+const x=JSON.parse(text.value);
+if(!Array.isArray(x)||!x.every(s=>s&&typeof s.name==='string'&&fields.every(([k])=>s[k]===undefined||typeof s[k]==='string')))throw Error();
+if(confirm('確定覆蓋目前供應商資料？')){
+suppliers=x;
+editor.hidden=true;
+save();
+render();
+}
+}catch(e){
+alert('備份格式錯誤');
+}
+}));
+backup.append(el('p','資料儲存在目前瀏覽器，請定期備份。'));
+page.append(backup);
+render();
+})();
+</script>

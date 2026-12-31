@@ -1,155 +1,676 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="創業助手">
 <meta name="theme-color" content="#21483b">
 <title>炸彈蔥油餅創業助手</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f2;color:#24372e;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}header{background:#21483b;color:white;padding:24px 16px}header div{max-width:760px;margin:auto}h1{font-size:28px;margin:4px 0}h2{font-size:20px;margin:0 0 12px}h3{margin:0 0 8px}p{margin:6px 0 12px;overflow-wrap:anywhere}small{color:inherit;opacity:.75}nav{position:sticky;top:0;z-index:2;background:#f2f5f2;display:flex;gap:7px;padding:12px;overflow-x:auto;border-bottom:1px solid #d8e3dd}button,input,textarea,select{font:inherit}button{border:0;border-radius:10px;background:#21483b;color:#fff;padding:10px 14px;cursor:pointer;white-space:nowrap}nav button,.filter button{background:#e0e9e3;color:#21483b}nav button.active,.filter button.active{background:#21483b;color:white}main{max-width:760px;margin:auto;padding:16px}.card{background:white;padding:18px;border-radius:14px;margin-bottom:14px;border:1px solid #e2e9e4}input,textarea,select{display:block;width:100%;border:1px solid #cbd9d0;border-radius:9px;padding:10px;margin:5px 0 12px;color:inherit;background:white}textarea{min-height:100px;resize:vertical}label{display:block}button.secondary{background:#e5ece7;color:#21483b}button.delete{background:#b94040}button+button{margin-left:6px}.big{font-size:32px;font-weight:700;color:#21483b}progress{width:100%;accent-color:#21483b}.task{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #e7ede9}.task input{width:20px;margin:0;flex-shrink:0}.task span{flex:1}.done{text-decoration:line-through;opacity:.6}.record{padding:14px 0;border-top:1px solid #dbe5df}.record p{white-space:pre-wrap}.filter{display:flex;overflow-x:auto;gap:6px;padding:6px 0 12px}.filter button{margin:0}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px;text-align:left;white-space:nowrap;border-bottom:1px solid #e1e8e3}.pill{display:inline-block;font-size:13px;color:#21483b;background:#e1ece5;padding:3px 9px;border-radius:20px;margin-bottom:8px}.actions{display:flex;flex-wrap:wrap;gap:6px}.actions button{margin:0}a{color:#28634e}[hidden]{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:450px){.grid{grid-template-columns:1fr}.card{padding:14px}}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f2;color:#24372e;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+header{background:#21483b;color:white;padding:28px 20px}
+h1{font-size:26px;margin:10px 0}
+h2{font-size:19px}
+p{line-height:1.6}
+nav{display:flex;overflow:auto;gap:8px;padding:12px;background:white;position:sticky;top:0;z-index:2}
+button,input,textarea,select{font:inherit}
+button{border:0;border-radius:10px;background:#28634e;color:white;padding:12px;cursor:pointer}
+nav button{white-space:nowrap}
+main{max-width:700px;margin:auto;padding:15px 15px 50px}
+.card{background:white;padding:18px;border-radius:16px;margin-bottom:15px;box-shadow:0 2px 10px #00000008}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d3ddd5;border-radius:9px;margin:8px 0 12px;font-size:16px}
+textarea{min-height:100px}
+input[type=checkbox]{width:23px;height:23px;margin:0;accent-color:#28634e}
+.task{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #eee}
+.task span{flex:1}
+.done{text-decoration:line-through;color:#999}
+.big{font-size:30px;font-weight:bold;color:#28634e}
+progress{width:100%;height:18px;accent-color:#28634e}
+small{color:#738078}
+.record{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 0;border-bottom:1px solid #eee}
+.delete{background:#f5e5e2;color:#a33;padding:8px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><div><small>2027 創業計畫</small><h1>炸彈蔥油餅</h1>我的個人創業管理助手</div></header>
-<nav id="nav" aria-label="主要分類"></nav>
+<header>
+<div>2027 創業計畫</div>
+<h1>炸彈蔥油餅</h1>
+<div>我的個人創業管理助手</div>
+</header>
+<nav>
+<button onclick="show('plan')">行程待辦</button>
+<button onclick="show('market')">市場調查</button>
+<button onclick="show('sauce')">醬料研發</button>
+<button onclick="show('cost')">成本試算</button>
+<button onclick="show('notes')">備忘錄</button>
+</nav>
 <main>
 <section id="plan">
-<div class="card"><small>整體創業進度</small><div id="percent" class="big"></div><progress id="progress" max="100"></progress><p id="summary"></p></div>
+<div class="card">
+<small>整體創業進度</small>
+<div class="big" id="percent">0%</div>
+<progress id="progress" max="100" value="0"></progress>
+<p id="summary"></p>
+</div>
 <div id="tasks"></div>
-<div class="card"><h2>新增行程</h2><label>日期<input id="taskDate" type="date"></label><label>待辦事項<input id="taskName" placeholder="輸入待辦事項"></label><button id="taskAdd">新增待辦</button></div>
+<div class="card">
+<h2>新增行程</h2>
+<input type="date" id="taskDate">
+<input id="taskName" placeholder="輸入待辦事項">
+<button onclick="addTask()">新增待辦</button>
+</div>
 </section>
 <section id="market" hidden>
-<div class="card"><h2>市場調查</h2><input id="marketDate" type="date" aria-label="調查日期"><input id="place" placeholder="調查地點"><input id="traffic" placeholder="人流、時段、客群"><input id="price" placeholder="競爭店家售價"><textarea id="marketNote" placeholder="攤位特色、排隊情況及心得"></textarea><button id="marketAdd">儲存調查</button></div><div class="card" id="marketList"></div>
+<div class="card">
+<h2>市場調查</h2>
+<input type="date" id="marketDate">
+<input id="place" placeholder="調查地點">
+<input id="traffic" placeholder="人流、時段、客群">
+<input id="price" placeholder="競爭店家售價">
+<textarea id="marketNote" placeholder="攤位特色、排隊情況及心得"></textarea>
+<button onclick="addRecord('market',['marketDate','place','traffic','price','marketNote'])">儲存調查</button>
+</div>
+<div class="card" id="marketList"></div>
 </section>
 <section id="sauce" hidden>
-<div class="card"><h2>醬料與產品研發</h2><input id="sauceDate" type="date" aria-label="測試日期"><input id="sauceName" placeholder="醬料或產品名稱"><textarea id="recipe" placeholder="材料、重量、比例及做法"></textarea><select id="score" aria-label="試吃評分"><option>5分：非常滿意</option><option>4分：不錯</option><option>3分：需要調整</option><option>2分：不理想</option><option>1分：重新研發</option></select><textarea id="sauceNote" placeholder="試吃心得與改善方向"></textarea><button id="sauceAdd">儲存測試</button></div>
-<div class="card"><h2>醬料配方參考</h2><p><b>醬油膏基底（供應商提供）</b></p><p>蒜泥600g、糖600g、水1500cc、萬家香醬油膏補至總量5L。依序加入蒜泥、糖水、醬油膏。</p><p><b>柴魚風味：</b>水、醬油、柴魚片或柴魚粉，比例待測試。</p><p><b>辣椒醬：</b>十全辣椒醬與生辣椒混合打製，辣度及比例待測試。</p><small>以上為研發參考，未確認保存期限與製程。</small></div>
-<div class="card" id="sauceList"></div></section>
-<section id="cost" hidden>
-<div class="card"><h2>單份成本試算</h2><small>除餅團報價外，其餘為暫定估算，可自行修改。</small><div id="costFields" class="grid"></div><p>單份成本</p><div id="unitCost" class="big"></div><p>單份貢獻毛利</p><div id="profit" class="big"></div><p id="margin"></p></div>
-<div class="card"><h2>每日營業試算</h2><div id="dailyFields" class="grid"></div><p id="revenue"></p><p id="net"></p><p id="breakEven"></p><small>未扣除自己的工資、折舊及稅金。</small></div>
-<div class="card"><h2>餅團進貨參考</h2><p>95g餅團：每顆7元，一箱200顆，共1,400元。</p><p>130g餅團：每顆8元，一箱150顆，共1,200元，適合捲餅。</p><p>未滿一箱：10顆100元。</p><p>壓扁餅皮（12片/包）：零售120元；一箱16包，每包110元；8箱以上每包90元（需提前訂購）。</p></div></section>
-<section id="notes" hidden><div class="card"><h2>創業備忘錄</h2><textarea id="memo" placeholder="設備、供應商、創業想法"></textarea><button id="notesAdd">儲存備忘</button></div><div class="card" id="notesList"></div><div class="card"><h2>全部資料備份</h2><p>資料儲存在目前瀏覽器，不會自動跨裝置同步。</p><textarea id="backupText" placeholder="備份內容或貼上舊備份"></textarea><div class="actions"><button id="backup">產生備份</button><button id="restore" class="secondary">還原備份</button></div></div></section>
-<section id="suppliers" hidden>
-<div class="card"><h2>供應商管理</h2><p>依食材種類查看供應商及報價。</p><div id="supplierFilter" class="filter"></div><button id="supplierAdd">＋ 新增供應商</button><button id="categoryAdd" class="secondary">＋ 新增分類</button><input id="supplierSearch" placeholder="搜尋供應商、品項、規格" style="margin-top:14px"></div>
-<div id="supplierEditor" class="card" hidden></div><div id="supplierList"></div>
-<div class="card"><h2>供應商資料備份</h2><textarea id="supplierBackup" placeholder="備份資料或貼上舊備份"></textarea><div class="actions"><button id="supplierExport">產生備份</button><button id="supplierImport" class="secondary">還原備份</button></div><small>請定期備份，尤其是更換裝置或清除瀏覽器資料前。</small></div>
+<div class="card">
+<h2>醬料與產品研發</h2>
+<input type="date" id="sauceDate">
+<input id="sauceName" placeholder="醬料或產品名稱">
+<textarea id="recipe" placeholder="材料、重量、比例及做法"></textarea>
+<select id="score">
+<option>5分：非常滿意</option>
+<option>4分：不錯</option>
+<option>3分：需要調整</option>
+<option>2分：不理想</option>
+<option>1分：重新研發</option>
+</select>
+<textarea id="sauceNote" placeholder="試吃心得與改善方向"></textarea>
+<button onclick="addRecord('sauce',['sauceDate','sauceName','recipe','score','sauceNote'])">儲存測試</button>
+</div>
+<div class="card" id="sauceList"></div>
 </section>
-<div id="customContent" class="card"><h2 id="customHeading"></h2><button id="customAdd">＋ 新增內容</button><div id="customEditor" hidden style="margin-top:12px"><input id="customTitle" placeholder="輸入標題"><textarea id="customText" placeholder="輸入你想新增的內容"></textarea><div class="actions"><button id="customSave">儲存</button><button id="customCancel" class="secondary">取消</button></div></div><div id="customList"></div></div>
+<section id="cost" hidden>
+<div class="card">
+<h2>單份成本試算</h2>
+<small>除餅團報價外，其餘為暫定估算，可自行修改。</small>
+<div id="costFields"></div>
+<p>單份成本</p>
+<div class="big" id="unitCost"></div>
+<p>單份貢獻毛利</p>
+<div class="big" id="profit"></div>
+<p id="margin"></p>
+</div>
+<div class="card">
+<h2>每日營業試算</h2>
+<div id="dailyFields"></div>
+<p id="revenue"></p>
+<p id="net"></p>
+<p id="breakEven"></p>
+<small>未扣除自己的工資、折舊及稅金。</small>
+</div>
+<div class="card">
+<h2>餅團進貨參考</h2>
+<p>95g餅團：每顆7元，一箱200顆，共1,400元。</p>
+<p>130g餅團：每顆8元，一箱150顆，共1,200元。</p>
+<p>95g餅團較適合炸彈蔥油餅。</p>
+<p>未滿一箱：10顆100元。</p>
+</div>
+</section>
+<section id="notes" hidden>
+<div class="card">
+<h2>創業備忘錄</h2>
+<textarea id="memo" placeholder="設備、供應商、創業想法"></textarea>
+<button onclick="addRecord('notes',['memo'])">儲存備忘</button>
+</div>
+<div class="card" id="notesList"></div>
+<div class="card">
+<h2>資料備份</h2>
+<p>資料儲存在目前瀏覽器，不會自動跨裝置同步。請定期備份。</p>
+<button onclick="backup()">產生備份</button>
+<textarea id="backupText" placeholder="備份內容或貼上舊備份"></textarea>
+<button onclick="restore()">還原備份</button>
+</div>
+</section>
 </main>
 <script>
-'use strict';
 const $=id=>document.getElementById(id);
-const clone=x=>JSON.parse(JSON.stringify(x));
-const keys={main:'startupPlanner2027',supplier:'startup-suppliers-v1',custom:'startup_custom_content_v2',categories:'startup-supplier-categories-v1'};
-function read(key,fallback){try{const v=localStorage.getItem(key);return v===null?clone(fallback):JSON.parse(v)}catch(e){return clone(fallback)}}
-function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){alert('儲存失敗，請保留備份並確認瀏覽器設定');return false}}
-function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
-function btn(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
-function labelInput(label,input){const l=el('label',label);l.append(input);return l}
-const money=n=>'NT$ '+Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2});
+const key='startupPlanner2027';
 const initial=[
-['2027-01-05','規劃創業預算'],['2027-01-08','中美街平日人流調查'],['2027-01-10','假日人流及競爭店家調查'],['2027-01-15','少量購買95克餅團'],['2027-01-20','測試炸餅與雞蛋熟度'],['2027-01-25','研發醬油膏及辣醬'],['2027-01-31','完成第一輪試吃'],['2027-02-05','確認食材成本及售價'],['2027-02-10','比較可拆裝攤車及設備'],['2027-02-15','規劃一人作業動線'],['2027-02-20','確認擺攤地點與合法要求'],['2027-02-28','模擬接單、製作及收款'],['2027-03-07','確認試賣預算與條件'],['2027-03-14','條件允許時進行小量試賣'],['2027-03-21','檢討銷量及顧客回饋'],['2027-03-31','評估是否正式營業']];
-const defaults={tasks:initial.map(([date,name])=>({date,name,done:false})),market:[],sauce:[],notes:[],cost:{dough:7,egg:6,oil:3,sauce:2,bag:1,gas:1,sell:45,qty:80,rent:500,other:100}};
-function validMain(v){return v&&Array.isArray(v.tasks)&&v.tasks.every(t=>t&&typeof t.date==='string'&&typeof t.name==='string'&&typeof t.done==='boolean')&&['market','sauce','notes'].every(k=>Array.isArray(v[k])&&v[k].every(r=>r&&typeof r.text==='string'&&typeof r.time==='string'))&&v.cost&&Object.keys(defaults.cost).every(k=>Number.isFinite(v.cost[k])&&v.cost[k]>=0)}
-let data=read(keys.main,defaults);if(!validMain(data))data=clone(defaults);
-const save=()=>write(keys.main,data);
-const tabs=[['plan','行程待辦'],['market','市場調查'],['sauce','醬料研發'],['cost','成本試算'],['notes','備忘錄'],['suppliers','供應商管理']];
-let current='行程待辦',customIndex=-1;
-const nav=$('nav');
-tabs.forEach(([id,title])=>{const b=btn(title,()=>show(id));b.dataset.page=id;nav.append(b)});
-function show(id){const tab=tabs.find(x=>x[0]===id);if(!tab)return;document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==id);nav.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.page===id);b.setAttribute('aria-pressed',String(b.dataset.page===id))});current=tab[1];$('customEditor').hidden=true;customIndex=-1;renderCustom();window.scrollTo(0,0)}
-function renderTasks(){
-const root=$('tasks');root.replaceChildren();data.tasks.sort((a,b)=>a.date.localeCompare(b.date));
-const done=data.tasks.filter(t=>t.done).length,p=data.tasks.length?Math.round(done/data.tasks.length*100):0;
-$('percent').textContent=p+'%';$('progress').value=p;$('summary').textContent='已完成 '+done+' / '+data.tasks.length+' 項任務';
-const groups=new Map();
-data.tasks.forEach((t,i)=>{const month=t.date.slice(0,7);if(!groups.has(month)){const card=el('div',undefined,'card');card.append(el('h2',month.replace('-','年')+'月'));root.append(card);groups.set(month,card)}
-const row=el('div',undefined,'task'),check=el('input');check.type='checkbox';check.checked=t.done;check.setAttribute('aria-label',t.name);check.onchange=()=>{t.done=check.checked;save();renderTasks()};
-row.append(check,el('span',t.date.slice(5)+'　'+t.name,t.done?'done':''),btn('編輯',()=>{const name=prompt('待辦事項',t.name);if(name===null||!name.trim())return;const date=prompt('日期（YYYY-MM-DD）',t.date);if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date)))return alert('日期格式錯誤');t.name=name.trim();t.date=date;save();renderTasks()},'secondary'),btn('刪除',()=>{if(confirm('確定刪除此行程？')){data.tasks.splice(i,1);save();renderTasks()}},'delete'));groups.get(month).append(row)});
-if(!data.tasks.length)root.append(el('p','尚無待辦事項'));
-}
-$('taskAdd').onclick=()=>{const date=$('taskDate').value,name=$('taskName').value.trim();if(!date||!name)return alert('請輸入日期與事項');data.tasks.push({date,name,done:false});$('taskName').value='';save();renderTasks()};
-const recordInputs={market:['marketDate','place','traffic','price','marketNote'],sauce:['sauceDate','sauceName','recipe','score','sauceNote'],notes:['memo']};
-function addRecord(type){const ids=recordInputs[type],values=ids.map(id=>$(id).value.trim());if(!values.some((v,i)=>v&&$(ids[i]).tagName!=='SELECT'&&$(ids[i]).type!=='date'))return alert('請輸入紀錄內容');data[type].unshift({time:new Date().toLocaleString('zh-TW'),text:values.filter(Boolean).join('\n')});ids.forEach(id=>{if($(id).tagName!=='SELECT'&&$(id).type!=='date')$(id).value=''});save();renderRecords(type)}
-function renderRecords(type){const root=$(type+'List');root.replaceChildren(el('h2','歷史紀錄'));if(!data[type].length)root.append(el('p','目前尚無紀錄'));data[type].forEach((r,i)=>{const box=el('div',undefined,'record');box.append(el('small',r.time),el('p',r.text),btn('編輯',()=>{const editor=el('textarea');editor.value=r.text;const actions=el('div',undefined,'actions');actions.append(btn('儲存',()=>{if(!editor.value.trim())return alert('請輸入內容');r.text=editor.value.trim();save();renderRecords(type)}),btn('取消',()=>renderRecords(type),'secondary'));box.replaceChildren(editor,actions);editor.focus()},'secondary'),btn('刪除',()=>{if(confirm('確定刪除此紀錄？')){data[type].splice(i,1);save();renderRecords(type)}},'delete'));root.append(box)})}
-Object.keys(recordInputs).forEach(k=>$(k+'Add').onclick=()=>addRecord(k));
-const costFields=[['dough','餅團成本'],['egg','雞蛋成本'],['oil','炸油成本'],['sauce','醬料成本'],['bag','包裝成本'],['gas','瓦斯等單份成本'],['sell','每份售價']];
-const daily=[['qty','每日預估銷量'],['rent','每日攤租'],['other','每日其他固定費用']];
-function buildFields(fields,id){const root=$(id);root.replaceChildren();fields.forEach(([k,title])=>{const input=el('input');input.type='number';input.min='0';input.step=k==='qty'?'1':'0.1';input.value=data.cost[k];input.oninput=()=>{data.cost[k]=Math.max(0,Number(input.value)||0);save();calculate()};root.append(labelInput(title,input))})}
-function calculate(){const c=data.cost,unit=c.dough+c.egg+c.oil+c.sauce+c.bag+c.gas,profit=c.sell-unit,fixed=c.rent+c.other;$('unitCost').textContent=money(unit);$('profit').textContent=money(profit);$('margin').textContent='貢獻毛利率：'+(c.sell?(profit/c.sell*100).toFixed(1):'0')+'%';$('revenue').textContent='每日營業額：'+money(c.sell*c.qty);$('net').textContent='每日預估盈餘：'+money(profit*c.qty-fixed);$('breakEven').textContent=profit>0?'每日損益兩平：'+Math.ceil(fixed/profit)+' 份':'目前售價無法覆蓋單份成本'}
-const eggSuppliers=[['誠霖蛋行','南區復興路二段109號','0935-945-675'],['民生嘉蛋行','南區美和街73號','04-2261-5395'],['三佳蛋行','南區福田一街20號','04-2263-4723'],['大里蛋商 A','大里區光榮街179號','04-2483-9231'],['大里蛋商 B','大里區立仁路433號','0988-767-721']];
-const baseSuppliers=eggSuppliers.map(([name,address,phone])=>({name,address,phone,category:'雞蛋',note:'聯絡資料及批發條件待確認'}));
-const baseCategories=['雞蛋','餅皮／蔥油餅','炸油','醬料','包裝耗材','設備','其他'];
-const normalizeCategory=c=>{c=String(c||'其他').trim();return ['蔥油餅','餅皮','餅團','餅皮/蔥油餅'].includes(c)?'餅皮／蔥油餅':c||'其他'};
-function validSuppliers(v){return Array.isArray(v)&&v.every(s=>s&&typeof s.name==='string'&&s.name.trim())}
-let suppliers=read(keys.supplier,baseSuppliers);if(!validSuppliers(suppliers))suppliers=clone(baseSuppliers);
-let categories=read(keys.categories,baseCategories);if(!Array.isArray(categories))categories=clone(baseCategories);
-let filter='全部';
-function allCategories(){return [...new Set([...baseCategories,...categories,...suppliers.map(s=>s.category)].map(normalizeCategory))].filter(x=>x!=='全部')}
-function supplierSave(){return write(keys.supplier,suppliers)}
-function renderFilters(){const root=$('supplierFilter');root.replaceChildren();['全部',...allCategories()].forEach(c=>{const b=btn(c,()=>{filter=c;$('supplierEditor').hidden=true;renderSuppliers()});b.classList.toggle('active',c===filter);root.append(b)})}
-$('categoryAdd').onclick=()=>{let c=prompt('新增供應商分類名稱');if(c===null||!c.trim())return;c=normalizeCategory(c);if(c==='全部')return alert('此名稱為保留分類');if(!allCategories().includes(c)){categories.push(c);write(keys.categories,categories)}filter=c;renderSuppliers()};
-const supplierFields=[['name','供應商名稱'],['category','食材分類'],['product','品項名稱'],['address','地址'],['phone','聯絡電話'],['spec','食材規格'],['price100','100顆報價','number'],['price200','200顆報價','number'],['quantity','報價數量','number'],['unitName','數量單位（顆、片、公斤、公升等）'],['price','報價總金額（元）','number'],['minimum','最低訂購量'],['delivery','配送條件'],['returns','退換貨條件'],['payment','付款方式'],['note','其他備註','textarea']];
-function editSupplier(index,draft){
-const editor=$('supplierEditor');editor.hidden=false;editor.replaceChildren(el('h2',index<0?'新增供應商':'編輯供應商'));
-const old=draft||suppliers[index]||{},inputs={},labels={};
-supplierFields.forEach(([k,title,type])=>{let input;if(k==='category'){input=el('select');allCategories().forEach(c=>{const o=el('option',c);o.value=c;input.append(o)});input.value=normalizeCategory(old.category||(filter==='全部'?'雞蛋':filter))}
-else{input=el(type==='textarea'?'textarea':'input');if(input.tagName==='INPUT'){input.type=type==='number'?'number':k==='phone'?'tel':'text';if(type==='number'){input.min='0';input.step='any'}}input.value=old[k]??''}
-inputs[k]=input;labels[k]=labelInput(title,input);editor.append(labels[k])});
-const adjust=()=>{const egg=inputs.category.value==='雞蛋';labels.price100.hidden=!egg;labels.price200.hidden=!egg};inputs.category.onchange=adjust;adjust();
-const preview=el('p');
-preview.setAttribute('aria-live','polite');
-editor.append(preview);
-const updatePreview=()=>{
-  const general=quote(inputs.price.value,inputs.quantity.value);
-  const unit=inputs.unitName.value.trim();
-  const rows=[];
-  if(inputs.category.value==='雞蛋'){
-    for(const quantity of [100,200]){
-      const amount=quote(inputs['price'+quantity].value,quantity);
-      if(amount!=='待詢價') rows.push(quantity+'顆方案：'+amount+'／顆');
-    }
-  }
-  if(general!=='待詢價')rows.push('單位成本：'+general+(unit?'／'+unit:''));
-  preview.textContent=rows.join('　')||'輸入報價金額與數量，即可試算單位成本。';
+['2027-01-05','規劃創業預算'],
+['2027-01-08','中美街平日人流調查'],
+['2027-01-10','假日人流及競爭店家調查'],
+['2027-01-15','少量購買95克餅團'],
+['2027-01-20','測試炸餅與雞蛋熟度'],
+['2027-01-25','研發醬油膏及辣醬'],
+['2027-01-31','完成第一輪試吃'],
+['2027-02-05','確認食材成本及售價'],
+['2027-02-10','比較可拆裝攤車及設備'],
+['2027-02-15','規劃一人作業動線'],
+['2027-02-20','確認擺攤地點與合法要求'],
+['2027-02-28','模擬接單、製作及收款'],
+['2027-03-07','確認試賣預算與條件'],
+['2027-03-14','條件允許時進行小量試賣'],
+['2027-03-21','檢討銷量及顧客回饋'],
+['2027-03-31','評估是否正式營業']
+];
+const defaults={
+tasks:initial.map(t=>({date:t[0],name:t[1],done:false})),
+market:[],sauce:[],notes:[],
+cost:{dough:7,egg:6,oil:3,sauce:2,bag:1,gas:1,sell:45,qty:80,rent:500,other:100}
 };
-for(const key of ['price','quantity','unitName','price100','price200']){
-  inputs[key].addEventListener('input',updatePreview);
+let data=JSON.parse(JSON.stringify(defaults));
+try{
+const saved=localStorage.getItem(key);
+if(saved)data=JSON.parse(saved);
+}catch(e){}
+function save(){
+try{localStorage.setItem(key,JSON.stringify(data))}
+catch(e){alert('無法儲存，請使用備份功能')}
 }
-inputs.category.addEventListener('change',updatePreview);
-updatePreview();
-const actions=el('div',undefined,'actions');actions.append(btn('儲存資料',()=>{const item={...old};supplierFields.forEach(([k])=>item[k]=inputs[k].value.trim());if(!item.name)return alert('請輸入供應商名稱');if(supplierFields.some(([k,l,t])=>t==='number'&&item[k]!==''&&(!Number.isFinite(Number(item[k]))||Number(item[k])<0)))return alert('請輸入正確的數量及金額');if(item.quantity!==''&&Number(item.quantity)<=0)return alert('報價數量須大於0');if(item.price!==''&&item.quantity==='')return alert('請輸入此報價的數量');const next=[...suppliers];if(index<0)next.push(item);else next[index]=item;if(!write(keys.supplier,next))return;suppliers=next;if(filter!=='全部')filter=item.category;editor.hidden=true;renderSuppliers()}),btn('取消',()=>editor.hidden=true,'secondary'));editor.append(actions);editor.scrollIntoView({behavior:'smooth',block:'start'})
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==id);
+window.scrollTo(0,0);
 }
-$('supplierAdd').onclick=()=>editSupplier(-1);
-$('supplierSearch').oninput=renderSuppliers;
-function quote(price,qty){if(price===undefined||price===null||price===''||!Number.isFinite(Number(price))||!Number.isFinite(Number(qty))||Number(qty)<=0)return '待詢價';return money(Number(price)/Number(qty))}
-function table(headers,rows){const w=el('div',undefined,'scroll'),t=el('table');[headers,...rows].forEach((r,i)=>{const tr=el('tr');r.forEach(v=>tr.append(el(i?'td':'th',v)));t.append(tr)});w.append(t);return w}
-function renderSuppliers(){renderFilters();const root=$('supplierList');root.replaceChildren();const q=$('supplierSearch').value.trim().toLowerCase();
-const visible=suppliers.map((s,i)=>({s,i})).filter(({s})=>(filter==='全部'||normalizeCategory(s.category)===filter)&&(!q||[s.name,s.product,s.spec,s.category,s.note].some(x=>String(x||'').toLowerCase().includes(q))));
-const eggs=visible.filter(({s})=>normalizeCategory(s.category)==='雞蛋');if(eggs.length){const card=el('div',undefined,'card');card.append(el('h2','雞蛋批發比價表'),table(['蛋商','100顆','200顆','每顆(100顆)','每顆(200顆)'],eggs.map(({s})=>[s.name,s.price100!==undefined&&s.price100!==''?money(s.price100):'待詢價',s.price200!==undefined&&s.price200!==''?money(s.price200):'待詢價',quote(s.price100,100),quote(s.price200,200)])));root.append(card)}
-const otherQuotes=visible.filter(({s})=>normalizeCategory(s.category)!=='雞蛋'&&Number(s.quantity)>0);if(otherQuotes.length){const card=el('div',undefined,'card');card.append(el('h2','其他食材報價比較'),table(['供應商','品項','規格','數量','總價','單位成本'],otherQuotes.map(({s})=>[s.name,s.product||normalizeCategory(s.category),s.spec||'—',s.quantity+(s.unitName||''),s.price!==''&&s.price!=null?money(s.price):'待詢價',quote(s.price,s.quantity)+(s.unitName?'／'+s.unitName:'')])));root.append(card)}
-if(!visible.length){const c=el('div',undefined,'card');c.append(el('p','此分類尚無符合的供應商。'),btn('＋ 新增供應商',()=>editSupplier(-1)));root.append(c)}
-visible.forEach(({s,i})=>{const c=el('div',undefined,'card'),cat=normalizeCategory(s.category);c.append(el('span',cat,'pill'),el('h2',s.name));supplierFields.filter(([k])=>!['name','category','price','quantity','unitName'].includes(k)&&(cat==='雞蛋'||!['price100','price200'].includes(k))).forEach(([k,title])=>{if(s[k]!==undefined&&s[k]!=='')c.append(el('p',title+'：'+s[k]))});if(cat==='雞蛋')c.append(el('p','100顆方案單價：'+quote(s.price100,100)),el('p','200顆方案單價：'+quote(s.price200,200)));if(Number(s.quantity)>0)c.append(el('p','報價：'+s.quantity+(s.unitName||' 單位')+'，'+(s.price==null||s.price===''?'待詢價':money(s.price))),el('p','單位成本：'+quote(s.price,s.quantity)+(s.unitName?'／'+s.unitName:'')));if(s.phone){const link=el('a','直接撥打電話');link.href='tel:'+s.phone.replace(/[^\d+]/g,'');const p=el('p');p.append(link);c.append(p)}
-const actions=el('div',undefined,'actions');actions.append(btn('編輯',()=>editSupplier(i),'secondary'),btn('新增另一規格',()=>editSupplier(-1,{...s,spec:'',price100:'',price200:'',quantity:'',price:''}),'secondary'),btn('刪除',()=>{if(!confirm('確定刪除這筆供應商資料？'))return;const next=suppliers.filter((_,j)=>j!==i);if(write(keys.supplier,next)){suppliers=next;$('supplierEditor').hidden=true;renderSuppliers()}},'delete'));c.append(actions);root.append(c)});
+function make(tag,text,cls){
+const el=document.createElement(tag);
+if(text!==undefined)el.textContent=text;
+if(cls)el.className=cls;
+return el;
 }
-function fillBackup(id,value){const t=$(id);t.value=JSON.stringify(value,null,2);t.focus();t.select()}
-$('supplierExport').onclick=()=>fillBackup('supplierBackup',suppliers);
-$('supplierImport').onclick=()=>{try{const v=JSON.parse($('supplierBackup').value);if(!validSuppliers(v))throw Error();if(confirm('確定覆蓋目前供應商資料？')&&write(keys.supplier,v)){suppliers=v;filter='全部';$('supplierEditor').hidden=true;renderSuppliers();alert('還原成功')}}catch(e){alert('備份格式錯誤')}};
-function validCustom(v){return v&&typeof v==='object'&&!Array.isArray(v)&&Object.values(v).every(a=>Array.isArray(a)&&a.every(r=>r&&typeof r.title==='string'&&typeof r.content==='string'))}
-let custom=read(keys.custom,{});if(!validCustom(custom))custom={};
-function openCustom(i){customIndex=i;const item=(custom[current]||[])[i];$('customTitle').value=item?.title||'';$('customText').value=item?.content||'';$('customEditor').hidden=false;$('customTitle').focus()}
-function renderCustom(){$('customHeading').textContent=current+'｜自訂內容';const list=$('customList');list.replaceChildren();(custom[current]||[]).forEach((r,i)=>{const box=el('div',undefined,'record');box.append(el('h3',r.title),el('small',r.date||''),el('p',r.content),btn('編輯',()=>openCustom(i),'secondary'),btn('刪除',()=>{if(!confirm('確定刪除這筆內容？'))return;const next=clone(custom);next[current].splice(i,1);if(write(keys.custom,next)){custom=next;$('customEditor').hidden=true;renderCustom()}},'delete'));list.append(box)})}
-$('customAdd').onclick=()=>openCustom(-1);$('customCancel').onclick=()=>{$('customEditor').hidden=true;customIndex=-1};
-$('customSave').onclick=()=>{const title=$('customTitle').value.trim(),content=$('customText').value.trim();if(!title&&!content)return alert('請先輸入內容');const next=clone(custom);const arr=next[current]||[];const item={title:title||'未命名',content,date:new Date().toLocaleString('zh-TW')};if(customIndex<0)arr.push(item);else arr[customIndex]=item;next[current]=arr;if(write(keys.custom,next)){custom=next;$('customEditor').hidden=true;customIndex=-1;renderCustom()}};
-$('backup').onclick=()=>fillBackup('backupText',{version:2,main:data,suppliers,custom,categories});
-$('restore').onclick=()=>{try{const raw=JSON.parse($('backupText').value),full=raw.version===2,v=full?raw.main:raw;if(!validMain(v))throw Error();if(full&&(!validSuppliers(raw.suppliers)||!validCustom(raw.custom)||!Array.isArray(raw.categories)||!raw.categories.every(c=>typeof c==='string')))throw Error();if(!confirm('還原將覆蓋備份所包含的資料，確定繼續？'))return;const next=[[keys.main,v],...(full?[[keys.supplier,raw.suppliers],[keys.custom,raw.custom],[keys.categories,raw.categories]]:[])];const previous=next.map(([k])=>[k,localStorage.getItem(k)]);try{next.forEach(([k,val])=>localStorage.setItem(k,JSON.stringify(val)))}catch(e){previous.forEach(([k,val])=>{try{val===null?localStorage.removeItem(k):localStorage.setItem(k,val)}catch(e){}});return alert('還原未完成，請保留原備份')}data=v;if(full){suppliers=raw.suppliers;custom=raw.custom;categories=raw.categories;filter='全部'}renderAll();alert('還原成功')}catch(e){alert('備份格式錯誤')}};
-function renderAll(){renderTasks();Object.keys(recordInputs).forEach(renderRecords);buildFields(costFields,'costFields');buildFields(daily,'dailyFields');calculate();renderSuppliers();renderCustom()}
-const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+function renderTasks(){
+const root=$('tasks');
+root.replaceChildren();
+const done=data.tasks.filter(t=>t.done).length;
+const percent=data.tasks.length?Math.round(done/data.tasks.length*100):0;
+$('percent').textContent=percent+'%';
+$('progress').value=percent;
+$('summary').textContent='已完成 '+done+' / '+data.tasks.length+' 項任務';
+data.tasks.sort((a,b)=>a.date.localeCompare(b.date));
+const groups={};
+data.tasks.forEach((t,i)=>{
+const month=t.date.slice(0,7);
+if(!groups[month]){
+const card=make('div',undefined,'card');
+card.append(make('h2',month.replace('-','年')+'月'));
+root.append(card);
+groups[month]=card;
+}
+const row=make('div',undefined,'task');
+const check=make('input');
+check.type='checkbox';
+check.checked=t.done;
+check.onchange=()=>{
+t.done=check.checked;
+save();renderTasks();
+};
+const text=make('span',t.date.slice(5)+'　'+t.name,t.done?'done':'');
+const del=make('button','刪除','delete');
+del.onclick=()=>{
+if(confirm('確定刪除此行程？')){
+data.tasks.splice(i,1);
+save();renderTasks();
+}
+};
+row.append(check,text,del);
+groups[month].append(row);
+});
+}
+function addTask(){
+const date=$('taskDate').value;
+const name=$('taskName').value.trim();
+if(!date||!name)return alert('請輸入日期與事項');
+data.tasks.push({date,name,done:false});
+$('taskName').value='';
+save();renderTasks();
+}
+function addRecord(type,ids){
+const values=ids.map(id=>$(id).value.trim());
+if(!values.some((v,i)=>v&&$(ids[i]).tagName!=='SELECT'&&$(ids[i]).type!=='date')){
+return alert('請輸入紀錄內容');
+}
+data[type].unshift({
+time:new Date().toLocaleString('zh-TW'),
+text:values.filter(Boolean).join('\n')
+});
+ids.forEach(id=>{
+if($(id).tagName!=='SELECT'&&$(id).type!=='date')$(id).value='';
+});
+save();renderRecords(type);
+}
+function renderRecords(type){
+const root=$(type+'List');
+root.replaceChildren();
+root.append(make('h2','歷史紀錄'));
+if(!data[type].length)root.append(make('p','目前尚無紀錄'));
+data[type].forEach((r,i)=>{
+const box=make('div',undefined,'record');
+box.append(make('small',r.time));
+box.append(make('p',r.text));
+const del=make('button','刪除','delete');
+del.onclick=()=>{
+if(confirm('確定刪除此紀錄？')){
+data[type].splice(i,1);
+save();renderRecords(type);
+}
+};
+box.append(del);
+root.append(box);
+});
+}
+const fields=[
+['dough','餅團成本'],
+['egg','雞蛋成本'],
+['oil','炸油成本'],
+['sauce','醬料成本'],
+['bag','包裝成本'],
+['gas','瓦斯等單份成本'],
+['sell','每份售價']
+];
+const daily=[
+['qty','每日預估銷量'],
+['rent','每日攤租'],
+['other','每日其他固定費用']
+];
+function buildFields(list,id){
+const root=$(id);
+root.replaceChildren();
+list.forEach(([k,label])=>{
+const l=make('label',label);
+const input=make('input');
+input.type='number';
+input.min='0';
+input.step=k==='qty'?'1':'0.1';
+input.value=data.cost[k];
+input.oninput=()=>{
+data.cost[k]=Math.max(0,Number(input.value)||0);
+save();calculate();
+};
+l.append(input);
+root.append(l);
+});
+}
+function calculate(){
+const c=data.cost;
+const unit=c.dough+c.egg+c.oil+c.sauce+c.bag+c.gas;
+const profit=c.sell-unit;
+const fixed=c.rent+c.other;
+const money=n=>'NT$ '+n.toLocaleString('zh-TW',{maximumFractionDigits:2});
+$('unitCost').textContent=money(unit);
+$('profit').textContent=money(profit);
+$('margin').textContent='貢獻毛利率：'+(c.sell?(profit/c.sell*100).toFixed(1):'0')+'%';
+$('revenue').textContent='每日營業額：'+money(c.sell*c.qty);
+$('net').textContent='每日預估盈餘：'+money(profit*c.qty-fixed);
+$('breakEven').textContent=profit>0?'每日損益兩平：'+Math.ceil(fixed/profit)+' 份':'目前售價無法覆蓋單份成本';
+}
+function backup(){
+$('backupText').value=JSON.stringify(data);
+$('backupText').focus();
+$('backupText').select();
+}
+function restore(){
+try{
+const b=JSON.parse($('backupText').value);
+if(!['tasks','market','sauce','notes'].every(k=>Array.isArray(b[k]))||!b.cost)throw Error();
+if(!b.tasks.every(t=>typeof t.date==='string'&&typeof t.name==='string'&&typeof t.done==='boolean'))throw Error();
+if(!['market','sauce','notes'].every(k=>b[k].every(r=>typeof r.text==='string'&&typeof r.time==='string')))throw Error();
+if(!Object.keys(defaults.cost).every(k=>Number.isFinite(b.cost[k])&&b.cost[k]>=0))throw Error();
+if(!confirm('還原將覆蓋目前紀錄，確定繼續？'))return;
+data=b;
+save();renderAll();
+alert('還原成功');
+}catch(e){alert('備份格式錯誤')}
+}
+function renderAll(){
+renderTasks();
+['market','sauce','notes'].forEach(renderRecords);
+buildFields(fields,'costFields');
+buildFields(daily,'dailyFields');
+calculate();
+}
+const now=new Date();
+const today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
 ['taskDate','marketDate','sauceDate'].forEach(id=>$(id).value=today);
-renderAll();show('plan');
+renderAll();
 </script>
 </body>
 </html>
+<script>
+(function(){
+const key='startup-extra-v2';
+let data={};
+try{data=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
+function save(){
+try{
+localStorage.setItem(key,JSON.stringify(data));
+}catch(e){alert('儲存失敗，請先備份資料')}
+}
+function mount(){
+const main=document.querySelector('main');
+if(!main||main.querySelector('#extraContent'))return;
+const heading=main.querySelector('h2,h3');
+const page=heading?heading.textContent.trim():'首頁';
+if(!Array.isArray(data[page]))data[page]=[];
+const box=document.createElement('section');
+box.id='extraContent';
+box.style.cssText='background:white;color:#243d34;padding:18px;border-radius:14px;margin:14px 0';
+const title=document.createElement('h2');
+title.textContent='自訂內容';
+box.appendChild(title);
+function button(label,action){
+const b=document.createElement('button');
+b.type='button';
+b.textContent=label;
+b.style.cssText='background:#30644f;color:white;border:0;border-radius:8px;padding:10px;margin:5px 5px 5px 0';
+b.onclick=action;
+return b;
+}
+const list=document.createElement('div');
+function edit(i){
+const old=data[page][i]||{};
+const name=prompt('請輸入標題',old.title||'');
+if(name===null||!name.trim())return;
+const content=prompt('請輸入內容',old.content||'');
+if(content===null)return;
+const item={
+title:name.trim(),
+content:content,
+date:old.date||new Date().toLocaleString('zh-TW')
+};
+if(i===-1)data[page].push(item);
+else data[page][i]=item;
+save();
+draw();
+}
+function draw(){
+list.replaceChildren();
+data[page].forEach((item,i)=>{
+const card=document.createElement('div');
+card.style.cssText='border:1px solid #ddd;border-radius:10px;padding:14px;margin:10px 0';
+const h=document.createElement('h3');
+h.textContent=item.title;
+const p=document.createElement('p');
+p.textContent=item.content;
+p.style.whiteSpace='pre-wrap';
+const date=document.createElement('small');
+date.textContent=item.date;
+card.append(h,p,date,document.createElement('br'));
+card.append(
+button('編輯',()=>edit(i)),
+button('刪除',()=>{
+if(confirm('確定刪除這筆內容？')){
+data[page].splice(i,1);
+save();draw();
+}
+})
+);
+list.appendChild(card);
+});
+}
+box.append(button('＋ 新增內容',()=>edit(-1)),list);
+box.append(button('備份自訂內容',()=>{
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(
+[JSON.stringify(data,null,2)],
+{type:'application/json'}));
+a.download='startup-extra-backup.json';
+a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}));
+const restore=document.createElement('input');
+restore.type='file';
+restore.accept='.json';
+restore.onchange=async()=>{
+try{
+const x=JSON.parse(await restore.files[0].text());
+if(!x||typeof x!=='object'||Array.isArray(x)||
+!Object.values(x).every(a=>Array.isArray(a)&&
+a.every(v=>v&&typeof v.title==='string'&&
+typeof v.content==='string')))throw Error();
+if(confirm('還原備份並覆蓋自訂內容？')){
+data=x;save();mountRefresh();
+}
+}catch(e){alert('備份格式錯誤')}
+};
+const label=document.createElement('label');
+label.textContent='還原自訂內容備份';
+label.appendChild(restore);
+box.appendChild(label);
+main.appendChild(box);
+draw();
+}
+function mountRefresh(){
+document.querySelector('#extraContent')?.remove();
+mount();
+}
+new MutationObserver(mount).observe(document.body,{
+childList:true,subtree:true
+});
+mount();
+})();
+</script>
+
+<script>
+(function(){
+const key='startup-suppliers-v1';
+const initial=[
+['誠霖蛋行','南區復興路二段109號','0935-945-675'],
+['民生嘉蛋行','南區美和街73號','04-2261-5395'],
+['三佳蛋行','南區福田一街20號','04-2263-4723'],
+['大里蛋商 A','大里區光榮街179號','04-2483-9231'],
+['大里蛋商 B','大里區立仁路433號','0988-767-721']
+];
+const fields=[
+['name','供應商名稱'],
+['category','食材種類'],
+['address','地址'],
+['phone','聯絡電話'],
+['spec','食材規格'],
+['price100','100顆報價','number'],
+['price200','200顆報價','number'],
+['quantity','其他報價數量','number'],
+['price','其他報價總金額','number'],
+['minimum','最低訂購量'],
+['delivery','配送條件'],
+['returns','退換貨條件'],
+['payment','付款方式'],
+['note','其他備註']
+];
+let suppliers=initial.map(x=>({
+name:x[0],
+category:'雞蛋',
+address:x[1],
+phone:x[2],
+note:'聯絡資料及批發條件待確認'
+}));
+try{
+const saved=localStorage.getItem(key);
+if(saved){
+const parsed=JSON.parse(saved);
+if(Array.isArray(parsed))suppliers=parsed;
+}
+}catch(e){}
+function save(){
+try{
+localStorage.setItem(key,JSON.stringify(suppliers));
+}catch(e){
+alert('儲存失敗，請先備份資料');
+}
+}
+function el(tag,text){
+const e=document.createElement(tag);
+if(text!==undefined)e.textContent=text;
+return e;
+}
+function btn(text,action){
+const b=el('button',text);
+b.type='button';
+b.onclick=action;
+b.style.margin='5px';
+return b;
+}
+const main=document.querySelector('main');
+const nav=document.querySelector('nav');
+if(!main||!nav||document.getElementById('suppliers'))return;
+const page=el('section');
+page.id='suppliers';
+page.hidden=true;
+main.append(page);
+nav.append(btn('供應商管理',()=>{
+document.querySelectorAll('main section').forEach(s=>{
+s.hidden=s!==page;
+});
+window.scrollTo(0,0);
+}));
+const top=el('div');
+top.className='card';
+top.append(el('h2','供應商管理'));
+top.append(el('p','雞蛋、蔥油餅、炸油、醬料及其他食材'));
+page.append(top);
+const editor=el('div');
+editor.className='card';
+editor.hidden=true;
+page.append(editor);
+const list=el('div');
+page.append(list);
+top.append(btn('＋ 新增供應商',()=>edit(-1)));
+function edit(index){
+editor.replaceChildren();
+editor.hidden=false;
+editor.append(el('h2',index<0?'新增供應商':'編輯供應商'));
+const old=suppliers[index]||{};
+const inputs={};
+fields.forEach(([key,label,type])=>{
+const l=el('label',label);
+const input=el(key==='note'?'textarea':'input');
+if(key!=='note')input.type=type||'text';
+if(type==='number'){
+input.min='0';
+input.step='any';
+}
+input.value=old[key]??'';
+inputs[key]=input;
+l.append(input);
+editor.append(l);
+});
+editor.append(btn('儲存資料',()=>{
+const item={};
+fields.forEach(([k])=>{
+item[k]=inputs[k].value.trim();
+});
+if(!item.name)return alert('請輸入供應商名稱');
+if(fields.some(([k,l,t])=>t==='number'&&item[k]!==''&&(!Number.isFinite(Number(item[k]))||Number(item[k])<0))){
+return alert('請輸入正確的數量及金額');
+}
+if(index<0)suppliers.push(item);
+else suppliers[index]=item;
+save();
+editor.hidden=true;
+render();
+}));
+editor.append(btn('取消',()=>{
+editor.hidden=true;
+}));
+editor.scrollIntoView({behavior:'smooth'});
+}
+function unit(price,qty){
+if(price==null||price===''||!Number.isFinite(Number(price))||Number(qty)<=0)return '待詢價';
+return 'NT$ '+(Number(price)/Number(qty)).toFixed(2);
+}
+function render(){
+list.replaceChildren();
+const compare=el('div');
+compare.className='card';
+compare.append(el('h2','雞蛋批發比價表'));
+const wrap=el('div');
+wrap.style.overflowX='auto';
+const table=el('table');
+table.style.cssText='width:100%;border-collapse:collapse;font-size:14px';
+function row(values,head){
+const tr=el('tr');
+values.forEach(v=>{
+const cell=el(head?'th':'td',v);
+cell.style.cssText='padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowrap';
+tr.append(cell);
+});
+table.append(tr);
+}
+row(['蛋商','100顆','200顆','每顆(100顆)','每顆(200顆)'],true);
+suppliers.filter(s=>(s.category||'').includes('蛋')).forEach(s=>{
+row([
+s.name,
+s.price100? s.price100+'元':'待詢價',
+s.price200? s.price200+'元':'待詢價',
+unit(s.price100,100),
+unit(s.price200,200)
+]);
+});
+wrap.append(table);
+compare.append(wrap);
+list.append(compare);
+suppliers.forEach((s,i)=>{
+const card=el('div');
+card.className='card';
+card.append(el('h2',s.name));
+fields.filter(f=>f[0]!=='name').forEach(([k,label])=>{
+card.append(el('p',label+'：'+(s[k]||'待確認')));
+});
+if((s.category||'').includes('蛋')){
+card.append(el('p','100顆方案單價：'+unit(s.price100,100)));
+card.append(el('p','200顆方案單價：'+unit(s.price200,200)));
+}
+if(Number(s.quantity)>0){
+card.append(el('p','其他報價單位成本：'+unit(s.price,s.quantity)));
+}
+if(s.phone){
+const link=el('a','直接撥打電話');
+link.href='tel:'+s.phone.replace(/[^\d+]/g,'');
+link.style.cssText='display:block;margin:12px 0;color:#28634e';
+card.append(link);
+}
+card.append(btn('編輯',()=>edit(i)));
+card.append(btn('刪除',()=>{
+if(confirm('確定刪除這家供應商？')){
+suppliers.splice(i,1);
+editor.hidden=true;
+save();
+render();
+}
+}));
+list.append(card);
+});
+}
+const backup=el('div');
+backup.className='card';
+backup.append(el('h2','供應商資料備份'));
+const text=el('textarea');
+text.placeholder='備份資料或貼上舊備份';
+backup.append(text);
+backup.append(btn('產生備份',()=>{
+text.value=JSON.stringify(suppliers);
+text.focus();
+text.select();
+}));
+backup.append(btn('還原備份',()=>{
+try{
+const x=JSON.parse(text.value);
+if(!Array.isArray(x)||!x.every(s=>s&&typeof s.name==='string'&&fields.every(([k])=>s[k]===undefined||typeof s[k]==='string')))throw Error();
+if(confirm('確定覆蓋目前供應商資料？')){
+suppliers=x;
+editor.hidden=true;
+save();
+render();
+}
+}catch(e){
+alert('備份格式錯誤');
+}
+}));
+backup.append(el('p','資料儲存在目前瀏覽器，請定期備份。'));
+page.append(backup);
+render();
+})();
+</script>
